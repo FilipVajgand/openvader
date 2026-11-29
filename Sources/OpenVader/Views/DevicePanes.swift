@@ -172,7 +172,7 @@ struct ControllerSettingsView: View {
             }
 
             Card("Nintendo Switch mode", symbol: "rectangle.on.rectangle") {
-                Text("Each profile has its own Switch-mode copy, which can be written but not read back, and Switch mode plays the copy of the running profile. OpenVader refreshes it every time you save. Copy \(model.profileName(model.selectedProfile)) again here if it was changed with another app.")
+                Text("Each profile has its own Switch-mode copy, which can be written but not read back, and Switch mode plays the copy of the running profile. OpenVader refreshes it every time you save, with the face-button layout chosen under Buttons. Copy \(model.profileName(model.selectedProfile)) again here if it was changed with another app.")
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Spacer()

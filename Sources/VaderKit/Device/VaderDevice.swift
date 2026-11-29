@@ -332,10 +332,10 @@ public final class VaderDevice: @unchecked Sendable {
 
     /// Copies a profile into the Nintendo Switch bank ("Apply to Switch mode").
     /// That bank can be written but never read back over USB.
-    public func saveToSwitchMode(profile: Int) throws {
+    public func saveToSwitchMode(profile: Int, faceButtons: SwitchFaceButtons = .positions) throws {
         try checkProfile(profile)
         let current = try readProfile(profile)
-        let normalized = current.normalizedForSwitch()
+        let normalized = current.normalizedForSwitch(faceButtons: faceButtons)
         if normalized != current {
             try writeBlob(start: .writeMappingStart, pack: .writeMappingPack, profile: profile, bytes: normalized.bytes)
         }

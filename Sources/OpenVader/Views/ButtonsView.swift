@@ -44,7 +44,10 @@ struct ButtonsView: View {
                                 let host = draft.host.action(for: key)
                                 Button { selected = key } label: {
                                     HStack(spacing: 6) {
-                                        Text(key.name).fontWeight(selected == key ? .bold : .regular)
+                                        // Colour, not weight, so the grid does not shift when the selection moves.
+                                        Text(key.name)
+                                            .foregroundStyle(selected == key || model.input.buttons.contains(key)
+                                                             ? Color.accentColor : .primary)
                                         Image(systemName: "arrow.right").font(.caption2).foregroundStyle(.tertiary)
                                         Text(host.map { "\($0.title) (Mac)" } ?? binding.describe(for: key))
                                             .foregroundStyle(binding.isDefault && host == nil ? .secondary : Color.orange)
@@ -68,6 +71,8 @@ struct ButtonsView: View {
                     .disabled(remapped.isEmpty)
                 }
             }
+
+            SwitchLayoutCard(layout: $draft.host.switchLayout)
         }
         .listensToInput()
         .onChange(of: model.lastPressed) { _, key in
@@ -78,6 +83,36 @@ struct ButtonsView: View {
     private var rows: [[ControllerKey]] {
         stride(from: 0, to: ControllerKey.remappable.count, by: 3).map {
             Array(ControllerKey.remappable[$0..<min($0 + 3, ControllerKey.remappable.count)])
+        }
+    }
+}
+
+/// Which face-button layout this profile's Switch-mode copy gets.
+struct SwitchLayoutCard: View {
+    @Binding var layout: SwitchFaceButtons
+
+    var body: some View {
+        Card("Nintendo Switch mode", symbol: "rectangle.on.rectangle") {
+            Picker("Face buttons", selection: $layout) {
+                ForEach(SwitchFaceButtons.allCases, id: \.self) { option in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(option.title)
+                        Text(detail(option)).font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .tag(option)
+                }
+            }
+            .pickerStyle(.radioGroup)
+            Text("With the back switch fully right, the controller shows up as a Pro Controller, and games disagree on whether they read its buttons by position or by letter. Saving writes this into the profile's Switch-mode copy.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func detail(_ option: SwitchFaceButtons) -> String {
+        switch option {
+        case .positions: "The bottom button is A, as on an Xbox pad. For Mac games such as World of Warcraft, and games built on SDL 3."
+        case .letters: "Each button sends the letter printed on it, as the factory set it up. For a Nintendo Switch console and most games built on SDL 2."
         }
     }
 }

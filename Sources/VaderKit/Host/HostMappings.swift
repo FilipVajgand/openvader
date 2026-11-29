@@ -193,10 +193,21 @@ public struct HostProfileMappings: Codable, Hashable, Sendable {
     public var leftStick: StickHostSettings?
     public var rightStick: StickHostSettings?
     public var gyro: GyroMouseSettings?
+    /// Kept only when it differs from `.positions`, so older files read as before.
+    private var switchFaceButtons: SwitchFaceButtons?
 
     public init() {}
 
-    public var isEmpty: Bool { buttons.isEmpty && leftStick == nil && rightStick == nil && gyro == nil }
+    public var isEmpty: Bool {
+        buttons.isEmpty && leftStick == nil && rightStick == nil && gyro == nil && switchFaceButtons == nil
+    }
+
+    /// Face buttons in this profile's Switch-mode copy. The controller cannot
+    /// report which layout its copy has, so the Mac remembers it.
+    public var switchLayout: SwitchFaceButtons {
+        get { switchFaceButtons ?? .positions }
+        set { switchFaceButtons = newValue == .positions ? nil : newValue }
+    }
 
     public func action(for key: ControllerKey) -> HostAction? { buttons[String(key.rawValue)] }
 

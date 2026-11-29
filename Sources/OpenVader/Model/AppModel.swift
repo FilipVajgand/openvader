@@ -443,11 +443,15 @@ final class AppModel {
         let mapping = d.mapping != s.mapping ? d.mapping : nil
         let lighting = d.lighting != s.lighting ? d.lighting : nil
         let macros = d.macros != s.macros ? d.macros : nil
+        let layout = d.host.switchLayout
+        let layoutChanged = layout != savedHost(i).switchLayout
         perform("Saving profile \(i + 1)…", showsProgress: true) { device, progress in
             let snapshot = try device.commit(profile: i, mapping: mapping, lighting: lighting, macros: macros, progress: progress)
             // Switch mode plays each profile's own Switch copy (mapping, macros and lighting),
             // which only changes when copied.
-            if mapping != nil || macros != nil || lighting != nil { try device.saveToSwitchMode(profile: i) }
+            if mapping != nil || macros != nil || lighting != nil || layoutChanged {
+                try device.saveToSwitchMode(profile: i, faceButtons: layout)
+            }
             return (snapshot, try device.profileVersions())
         } then: { snapshot, versions in
             self.hostStore.set(d.host, controller: self.controllerKey, profile: i)
@@ -513,8 +517,9 @@ final class AppModel {
 
     func copyToSwitchMode() {
         let i = selectedProfile
+        let layout = savedHost(i).switchLayout
         perform("Copying to Switch mode…") { device, _ in
-            try device.saveToSwitchMode(profile: i)
+            try device.saveToSwitchMode(profile: i, faceButtons: layout)
         } then: { self.notice = "Profile \(i + 1)'s Switch-mode copy is up to date." }
     }
 

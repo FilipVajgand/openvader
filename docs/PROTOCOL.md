@@ -144,7 +144,9 @@ Checked on fw 7.1.5.0 on 2026-11-03:
 - On-board macros play, including Home presses.
 - Face buttons go out by their printed letter: the bottom button (Xbox A) sends Nintendo A, the bit that sits
   on the right of a real Pro Controller. macOS reads a Pro Controller by position, so games see A/B and X/Y
-  crossed. OpenVader writes the Switch copy with A↔B and X↔Y swapped (checked in WoW, 2026-11-29).
+  crossed. OpenVader writes the Switch copy with A↔B and X↔Y swapped (checked in WoW, 2026-11-29),
+  unless the profile is set to keep the printed letters: a Switch console goes by letter, and so does
+  SDL 2 (`SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS` defaults to 1), while SDL 3 goes by position.
 - `AB` copies the profile's lighting too, and Switch mode lights from that copy. A lighting change therefore
   only reaches Switch mode once the profile is copied again: steady white at brightness 100 / 20 / 5 in
   three copies came out very bright / normal / very dim (checked 2026-11-30). The older LED bytes at mapping

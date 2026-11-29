@@ -224,6 +224,19 @@ import Testing
         #expect(back.host?.action(for: .m1) == .key(KeyStroke(0x31)))
     }
 
+    @Test func switchLayoutIsKeptOnlyWhenNotTheDefault() throws {
+        var host = HostProfileMappings()
+        #expect(host.switchLayout == .positions && host.isEmpty)
+        host.switchLayout = .letters
+        #expect(!host.isEmpty)
+        let back = try JSONDecoder().decode(HostProfileMappings.self, from: JSONEncoder().encode(host))
+        #expect(back.switchLayout == .letters)
+        host.switchLayout = .positions
+        #expect(host == HostProfileMappings(), "going back to the default must not leave the profile dirty")
+        let old = try JSONDecoder().decode(HostProfileMappings.self, from: Data(#"{"buttons":{}}"#.utf8))
+        #expect(old.switchLayout == .positions, "files from before the setting read as positions")
+    }
+
     @Test func stickHostControlSilencesAndRestores() {
         var p = FactoryData.mapping(profile: 0)
         p.setStickHostControlled(true, .right)

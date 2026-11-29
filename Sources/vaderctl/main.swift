@@ -30,7 +30,10 @@ let usage = """
       sleep <minutes, 0 = never>
       feature <name> <on|off>      names: \(DeviceFeature.allCases.map(cliName).joined(separator: ", "))
       third-party <on|off>         let Steam / SDL games take over the controller
-      switch-mode <1-4>            refresh a profile's Nintendo Switch-mode copy
+      switch-mode <1-4> [positions|letters]
+                                   refresh a profile's Nintendo Switch-mode copy; face buttons
+                                   keep their Xbox positions or their printed letters
+                                   (default: the profile's choice in OpenVader)
       rumble [milliseconds]
 
     Buttons: \(ControllerKey.allCases.map(cliName).joined(separator: " "))
@@ -385,8 +388,17 @@ func run(_ args: [String]) throws {
 
     case "switch-mode":
         let p = try profileArg(args, 1)
-        try v.saveToSwitchMode(profile: p)
-        print("Profile \(p + 1)'s Switch-mode copy is up to date.")
+        let layout: SwitchFaceButtons
+        if args.count > 2 {
+            guard let l = SwitchFaceButtons(rawValue: args[2].lowercased()) else {
+                throw CLIError("switch-mode <1-4> [positions|letters]")
+            }
+            layout = l
+        } else {
+            layout = HostMappingStore.load().mappings(controller: (try? v.readUID()) ?? "unknown", profile: p).switchLayout
+        }
+        try v.saveToSwitchMode(profile: p, faceButtons: layout)
+        print("Profile \(p + 1)'s Switch-mode copy is up to date (face buttons: \(layout.title.lowercased())).")
 
     case "rumble":
         let ms = args.count > 1 ? Int(args[1]) ?? 400 : 400

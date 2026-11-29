@@ -101,6 +101,16 @@ func factoryProfile() -> MappingProfile {
         #expect(s.binding(for: .lb).isDefault)
     }
 
+    @Test func switchCopyCanKeepPrintedLetters() {
+        var p = factoryProfile()
+        p.setBinding(ButtonBinding(action: .remap(.x)), for: .m1)
+        p.bytes[13 + 5 * 3] = 0xFE
+        let s = p.normalizedForSwitch(faceButtons: .letters)
+        #expect(s.binding(for: .a).isDefault && s.binding(for: .y).isDefault)
+        #expect(s.binding(for: .m1).action == .remap(.x))
+        #expect(s.binding(for: .b).isDefault, "keyboard bindings still fall back to the default")
+    }
+
     @Test func factorySticksMatchFactoryBank() {
         let p = factoryProfile()
         let s = p.stick(.left)

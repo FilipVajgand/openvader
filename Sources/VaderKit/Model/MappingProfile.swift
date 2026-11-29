@@ -243,13 +243,13 @@ public struct MappingProfile: Sendable, Equatable {
     /// Prepares a copy for the Nintendo Switch bank: keyboard bindings are
     /// host-side only, so they fall back to the button's default.
     ///
-    /// The face buttons are also swapped (A↔B, X↔Y). In Switch mode the pad
-    /// sends each button by its printed letter, so the bottom button (Xbox A)
-    /// arrives as Nintendo A, which sits on the right on a real Pro
-    /// Controller. macOS and games read a Pro Controller by position, so
+    /// With `.positions` the face buttons are also swapped (A↔B, X↔Y). In
+    /// Switch mode the pad sends each button by its printed letter, so the
+    /// bottom button (Xbox A) arrives as Nintendo A, which sits on the right on
+    /// a real Pro Controller. macOS reads a Pro Controller by position, so
     /// without the swap A/B and X/Y come out crossed (seen in WoW on fw
     /// 7.1.5.0, 2026-11-29). With it, every button keeps its Xbox position.
-    public func normalizedForSwitch() -> MappingProfile {
+    public func normalizedForSwitch(faceButtons: SwitchFaceButtons = .positions) -> MappingProfile {
         var copy = self
         for key in ControllerKey.allCases {
             var binding = copy.binding(for: key)
@@ -263,7 +263,7 @@ public struct MappingProfile: Sendable, Equatable {
             case .remap(let k): target = k
             case .macro, .unknown: continue
             }
-            guard let swapped = Self.nintendoPosition[target] else { continue }
+            guard faceButtons == .positions, let swapped = Self.nintendoPosition[target] else { continue }
             binding.action = swapped == key ? .standard : .remap(swapped)
             copy.setBinding(binding, for: key)
         }
@@ -284,6 +284,19 @@ public struct MappingProfile: Sendable, Equatable {
 }
 
 // MARK: - Field types
+
+/// How a profile's face buttons come out in Nintendo Switch mode.
+public enum SwitchFaceButtons: String, Sendable, Codable, CaseIterable, Hashable {
+    /// Each button sends the Nintendo button that sits in its place, so the
+    /// bottom button stays A for anything that reads a Pro Controller by
+    /// position: Mac games using Apple's controller support, and SDL 3.
+    case positions
+    /// Each button sends its printed letter, as the factory does. Right for a
+    /// Nintendo Switch console, and for SDL 2, which reads Nintendo pads by label.
+    case letters
+
+    public var title: String { self == .positions ? "Xbox positions" : "Printed letters" }
+}
 
 /// What one physical button does.
 public struct ButtonBinding: Sendable, Equatable, Hashable, Codable {

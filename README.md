@@ -37,7 +37,7 @@ a Switch or a PC.
 | Area | What it changes | Where it runs |
 |---|---|---|
 | **Profiles** | Four on-board slots: switch, rename, copy between slots, reset to factory, back up, restore, a profile library and `.ovprofile` files; each save also refreshes the profile's Nintendo Switch-mode copy | controller + Mac |
-| **Buttons** | Remap M1–M4, LM/RM, C/Z and every standard button to any Xbox-layout button; per-button turbo (1–20/s, hold or toggle) | controller |
+| **Buttons** | Remap M1–M4, LM/RM, C/Z and every standard button to any Xbox-layout button; per-button turbo (1–20/s, hold or toggle); per profile, whether Switch mode keeps the Xbox positions or the printed letters on the face buttons | controller |
 | **Sticks** | Linear / instant / delayed / custom curve, inner and outer dead zone, circular or square range | controller |
 | **Triggers** | Physical travel window (hair trigger), trigger-motor vibration strength | controller |
 | **Gyro** | Motion to left or right stick, activation key (hold or toggle), sensitivity, dead zone | controller |
@@ -110,6 +110,7 @@ build/vaderctl stick 1 right deadzone=8 curve=delayed circular=on
 build/vaderctl trigger 1 right 0 60       # hair trigger
 build/vaderctl gyro 1 right key=lt hold sensitivity=40
 build/vaderctl light 1 breathing '#00A0FF' '#FF0060' brightness=60
+build/vaderctl switch-mode 2 letters      # profile 2 in Switch mode: printed letters
 build/vaderctl monitor 10                 # live input for 10 seconds
 build/vaderctl help
 ```
@@ -196,7 +197,7 @@ raw input and what it sends to games:
 | Centre sensitivity | written and read back; no clear effect measured yet |
 | Grip rumble strength window and gain | written through the same verified paths; effect not yet checked |
 | Switch-mode copy: each profile has its own, played while that profile is active | verified |
-| Switch-mode face buttons keep their Xbox positions (A bottom, B right, X left, Y top) | verified in WoW |
+| Switch-mode face buttons keep their Xbox positions (A bottom, B right, X left, Y top), or their printed letters if the profile is set to | positions verified in WoW; letters is the factory behaviour |
 | Switch-mode lighting follows the profile's lighting once saved | verified: brightness 100 / 20 / 5 looked very bright / normal / very dim |
 
 If something does not behave the way OpenVader says it will, please open an issue with the output of
