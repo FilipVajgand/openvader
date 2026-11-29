@@ -65,6 +65,8 @@ struct TriggerMotorEditor: View {
         let v = Binding(get: { draft.mapping.triggerVibration }, set: { draft.mapping.triggerVibration = $0 })
         Card("Trigger vibration", symbol: "waveform") {
             Toggle("Vibrate the triggers with game rumble", isOn: v.enabled)
+            Text("A trigger joins in only while you're pulling it. That works over the cable; over Bluetooth the triggers stay still, and the receiver hasn't been tried.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if v.wrappedValue.enabled {
                 ValueSlider(title: "Strength", value: Binding(
                     get: { v.wrappedValue.left.scale },

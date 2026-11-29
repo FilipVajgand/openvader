@@ -77,7 +77,7 @@ Never sent: `1F` (bootloader), `AF` (resets all four profiles despite taking a s
 | 123 | 14 | trigger travel: 2 × `[type, start, s, s, e, e, end]` (0…255); the pad stretches `start…end` of the pull over 0…255, and its own `0xEF` stream already shows the stretched value |
 | 137 | 8 | gyro: `[target, key, hold?, dead zone, sens, sens, mode, second key]` |
 | 145 | 9 | grip rumble: master (0 on, FF off), 2 × `[on, min, max, gain]` |
-| 154 | 29 | trigger rumble: master (0 on, 1 off), 2 × (2 × 7-byte gears) |
+| 154 | 29 | trigger rumble: master (0 on, 1 off), 2 × (2 × 7-byte gears); over the cable a trigger joins in with game rumble only while pulled, over Bluetooth never |
 | 225 | 2 | revision tag |
 | 770 | 20 | name, UTF-16LE, 10 units |
 | 790 | 24 | stick table: 2 × `[type, 9 × output+50, circular, outer dead zone]` |

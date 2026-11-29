@@ -189,8 +189,9 @@ raw input and what it sends to games:
 | Mac keyboard/mouse output: a paddle typing a key, gyro moving the pointer | verified (needs Accessibility access) |
 | Mac keys from M1/M2, LM/RM, C/Z in Switch mode over the cable (two-pulse Home codes), without opening the Games app | verified; taps only, about 0.1 s later |
 | Motor test: trigger motors | verified: both triggers buzz over the cable |
+| Trigger vibration with game rumble, over the cable | verified: a trigger buzzes along with grip rumble while it is pulled (20 % was enough), not while just touched |
 | Bluetooth on a Mac: games see an Xbox One controller; grip rumble | verified |
-| Bluetooth on a Mac: trigger rumble from games | does not reach the trigger motors; the controller ignores it even when sent directly |
+| Bluetooth on a Mac: trigger rumble from games | does not reach the trigger motors, even with the triggers pulled; the controller ignores it even when sent directly |
 | Trigger travel window (travel mode of the trigger switch) | verified: the pull between start and end is stretched over the full range, a hair trigger |
 | Grip rumble on/off per motor | verified: a switched-off motor stays still under game rumble |
 | Stick precision | verified: at 8 bit, games receive 256-step values |

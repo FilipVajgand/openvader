@@ -58,8 +58,16 @@ That left open whether macOS ever sent the trigger values. On 2026-11-30 a test 
 straight to the controller over raw IOHID (`03 enable LT RT strong weak FF 00 00`, magnitudes 0…100, the
 layout SDL and xpadneo use for this controller). The grip reports (`03 0F 00 00 3C 3C …`) buzzed both grips;
 `03 0F 64 00 00 00 …`, `03 0F 00 64 00 00 …` and `03 0C 64 64 00 00 …` left both triggers silent, with every
-report accepted and trigger vibration on at 50 % in all four profiles. So over Bluetooth the firmware
-ignores the trigger magnitudes in rumble report 3, whichever app sends them. There are no DualSense-style
+report accepted and trigger vibration on at 50 % in all four profiles. Those runs had fingers resting on
+the triggers, so it was repeated with both triggers held (about 40–60 % pulled): trigger magnitudes alone
+and grip rumble alone still left the triggers silent. So over Bluetooth the firmware ignores the trigger
+magnitudes in rumble report 3, whichever app sends them, and does not pass grip rumble to the triggers.
+
+Over the cable it differs. Ordinary Xbox 360 rumble (`00 08 00 strong weak 00 00 00` on interface 0,
+endpoint `0x05`) at full, medium and low strength buzzed only the grips while the triggers were just
+touched, but buzzed the triggers too while they were pulled (left about 20 %, right about 70 %). That is
+the profile's trigger vibration at work: over the cable a pulled trigger joins in with game rumble. The
+Xbox 360 protocol has no trigger channel of its own. There are no DualSense-style
 adaptive triggers: the trigger resistance is the mechanical click/travel switch.
 
 ## Flashplay mode: Bluetooth LE
