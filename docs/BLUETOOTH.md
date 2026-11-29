@@ -52,8 +52,15 @@ Rumble through GameController haptics, driven from a test where each face button
 
 The profile had the trigger motors switched on at 50 % (the factory setting), so a disabled setting does not
 explain the silent triggers. The motors work: over the cable, OpenVader's motor test (USB command `0x12`)
-buzzes both triggers. So over Bluetooth the firmware ignores the trigger magnitudes in rumble report 3. There are no DualSense-style adaptive triggers:
-the trigger resistance is the mechanical click/travel switch.
+buzzes both triggers.
+
+That left open whether macOS ever sent the trigger values. On 2026-11-30 a test tool wrote rumble report 3
+straight to the controller over raw IOHID (`03 enable LT RT strong weak FF 00 00`, magnitudes 0…100, the
+layout SDL and xpadneo use for this controller). The grip reports (`03 0F 00 00 3C 3C …`) buzzed both grips;
+`03 0F 64 00 00 00 …`, `03 0F 00 64 00 00 …` and `03 0C 64 64 00 00 …` left both triggers silent, with every
+report accepted and trigger vibration on at 50 % in all four profiles. So over Bluetooth the firmware
+ignores the trigger magnitudes in rumble report 3, whichever app sends them. There are no DualSense-style
+adaptive triggers: the trigger resistance is the mechanical click/travel switch.
 
 ## Flashplay mode: Bluetooth LE
 
