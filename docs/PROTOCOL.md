@@ -52,7 +52,7 @@ A frame with a bad checksum is ignored silently, so time out and retry; there is
 | `A4`/`A8`/`AD` | write start | profile, 0, packets, 20 | |
 | `A5`/`A9`/`AE` | write packet | index, 20 bytes | each ACKed |
 | `A6` | save | tag lo, tag hi | commits **the running profile**; 10 s timeout |
-| `AB` | save to Switch copy | irregular vendor frame | `5A A5 AB 04 tagLo tagHi (4+profile) sum(AB 04 tagLo tagHi)`; copies that profile's mapping and macros into its own Switch copy |
+| `AB` | save to Switch copy | irregular vendor frame | `5A A5 AB 04 tagLo tagHi (4+profile) sum(AB 04 tagLo tagHi)`; copies that profile's mapping, macros and lighting into its own Switch copy |
 | `EF` | live input | — | streamed at ~500 Hz while the raw stream is on |
 
 Never sent: `1F` (bootloader), `AF` (resets all four profiles despite taking a slot), `FD` (factory reset),
@@ -145,9 +145,11 @@ Checked on fw 7.1.5.0 on 2026-11-03:
 - Face buttons go out by their printed letter: the bottom button (Xbox A) sends Nintendo A, the bit that sits
   on the right of a real Pro Controller. macOS reads a Pro Controller by position, so games see A/B and X/Y
   crossed. OpenVader writes the Switch copy with A↔B and X↔Y swapped (checked in WoW, 2026-11-29).
-- Lighting is not part of the Switch copy and Switch mode ignores the profile's lighting: with profile 1 at
-  brightness 20, and even with its effect set to off, the bar stays at its usual brightness in Switch mode.
-  Reading lighting for slots 4–7 just returns (and activates) profiles 0–3.
+- `AB` copies the profile's lighting too, and Switch mode lights from that copy. A lighting change therefore
+  only reaches Switch mode once the profile is copied again: steady white at brightness 100 / 20 / 5 in
+  three copies came out very bright / normal / very dim (checked 2026-11-30). The older LED bytes at mapping
+  offset 3…12 made no visible difference (level 5 vs 40 looked the same). Reading lighting for slots 4–7
+  just returns (and activates) profiles 0–3.
 - In the `0x30` report, byte 3/4/5 hold the right/shared/left buttons; Home is byte 4 `0x10`
   (`0x80` there is the charging-grip flag).
 - macOS 26 opens the Games app on any single Home press (16–150 ms) but not on a double press, and

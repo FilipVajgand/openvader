@@ -445,8 +445,9 @@ final class AppModel {
         let macros = d.macros != s.macros ? d.macros : nil
         perform("Saving profile \(i + 1)…", showsProgress: true) { device, progress in
             let snapshot = try device.commit(profile: i, mapping: mapping, lighting: lighting, macros: macros, progress: progress)
-            // Switch mode plays each profile's own Switch copy, which only changes when copied.
-            if mapping != nil || macros != nil { try device.saveToSwitchMode(profile: i) }
+            // Switch mode plays each profile's own Switch copy (mapping, macros and lighting),
+            // which only changes when copied.
+            if mapping != nil || macros != nil || lighting != nil { try device.saveToSwitchMode(profile: i) }
             return (snapshot, try device.profileVersions())
         } then: { snapshot, versions in
             self.hostStore.set(d.host, controller: self.controllerKey, profile: i)

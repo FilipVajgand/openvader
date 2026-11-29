@@ -121,13 +121,13 @@ struct StatusBar: View {
                         ProgressView().controlSize(.small)
                     }
                     Text(busy)
+                    Spacer()
                 } else if let notice = model.notice {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                     Text(notice)
                     Spacer()
                     Button("Dismiss") { model.notice = nil }.buttonStyle(.borderless)
                 }
-                Spacer()
             }
             .font(.callout)
             .padding(.horizontal, 14)
