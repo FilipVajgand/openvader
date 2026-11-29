@@ -196,6 +196,8 @@ raw input and what it sends to games:
 | Centre sensitivity | written and read back; no clear effect measured yet |
 | Grip rumble strength window and gain | written through the same verified paths; effect not yet checked |
 | Switch-mode copy: each profile has its own, played while that profile is active | verified |
+| Switch-mode face buttons keep their Xbox positions (A bottom, B right, X left, Y top) | verified in WoW |
+| Switch-mode lighting follows the profile's lighting once saved | verified: brightness 100 / 20 / 5 looked very bright / normal / very dim |
 
 If something does not behave the way OpenVader says it will, please open an issue with the output of
 `OPENVADER_TRACE=1 build/vaderctl …` and your firmware version.
