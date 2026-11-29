@@ -79,5 +79,5 @@ public struct DeviceBackup: Codable, Sendable {
 }
 
 public enum OpenVaderVersion {
-    public static let string = "0.2.1"
+    public static let string = "0.2.2"
 }
