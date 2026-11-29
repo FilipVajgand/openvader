@@ -142,6 +142,12 @@ Checked on fw 7.1.5.0 on 2026-11-03:
 
 - Remapping to Home (`27`) works; key ids 26 and 28–31 send nothing. There is no Capture.
 - On-board macros play, including Home presses.
+- Face buttons go out by their printed letter: the bottom button (Xbox A) sends Nintendo A, the bit that sits
+  on the right of a real Pro Controller. macOS reads a Pro Controller by position, so games see A/B and X/Y
+  crossed. OpenVader writes the Switch copy with A↔B and X↔Y swapped (checked in WoW, 2026-11-29).
+- Lighting is not part of the Switch copy and Switch mode ignores the profile's lighting: with profile 1 at
+  brightness 20, and even with its effect set to off, the bar stays at its usual brightness in Switch mode.
+  Reading lighting for slots 4–7 just returns (and activates) profiles 0–3.
 - In the `0x30` report, byte 3/4/5 hold the right/shared/left buttons; Home is byte 4 `0x10`
   (`0x80` there is the charging-grip flag).
 - macOS 26 opens the Games app on any single Home press (16–150 ms) but not on a double press, and

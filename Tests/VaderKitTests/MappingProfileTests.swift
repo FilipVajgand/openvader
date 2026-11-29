@@ -84,7 +84,21 @@ func factoryProfile() -> MappingProfile {
         var p = factoryProfile()
         p.bytes[13 + 5 * 3] = 0xFE
         #expect(p.binding(for: .b).action == .keyboardMouse)
-        #expect(p.normalizedForSwitch().binding(for: .b).isDefault)
+        #expect(p.normalizedForSwitch().binding(for: .b).action == .remap(.a))
+    }
+
+    @Test func switchCopyKeepsXboxPositions() {
+        var p = factoryProfile()
+        p.setBinding(ButtonBinding(action: .remap(.x)), for: .m1)
+        p.setBinding(ButtonBinding(action: .remap(.a)), for: .b)
+        p.setBinding(ButtonBinding(action: .standard, turbo: .init(frequency: 12)), for: .y)
+        let s = p.normalizedForSwitch()
+        #expect(s.binding(for: .a).action == .remap(.b))
+        #expect(s.binding(for: .x).action == .remap(.y))
+        #expect(s.binding(for: .m1).action == .remap(.y))
+        #expect(s.binding(for: .b).isDefault, "B already sent A, which lands on B's own spot")
+        #expect(s.binding(for: .y) == ButtonBinding(action: .remap(.x), turbo: .init(frequency: 12)))
+        #expect(s.binding(for: .lb).isDefault)
     }
 
     @Test func factorySticksMatchFactoryBank() {

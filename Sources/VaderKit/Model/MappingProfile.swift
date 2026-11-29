@@ -242,13 +242,36 @@ public struct MappingProfile: Sendable, Equatable {
 
     /// Prepares a copy for the Nintendo Switch bank: keyboard bindings are
     /// host-side only, so they fall back to the button's default.
+    ///
+    /// The face buttons are also swapped (A↔B, X↔Y). In Switch mode the pad
+    /// sends each button by its printed letter, so the bottom button (Xbox A)
+    /// arrives as Nintendo A, which sits on the right on a real Pro
+    /// Controller. macOS and games read a Pro Controller by position, so
+    /// without the swap A/B and X/Y come out crossed (seen in WoW on fw
+    /// 7.1.5.0, 2026-11-29). With it, every button keeps its Xbox position.
     public func normalizedForSwitch() -> MappingProfile {
         var copy = self
-        for key in ControllerKey.allCases where copy.binding(for: key).action == .keyboardMouse {
-            copy.setBinding(ButtonBinding(), for: key)
+        for key in ControllerKey.allCases {
+            var binding = copy.binding(for: key)
+            let target: ControllerKey
+            switch binding.action {
+            case .keyboardMouse:
+                copy.setBinding(ButtonBinding(), for: key)
+                binding = ButtonBinding()
+                target = key
+            case .standard: target = key
+            case .remap(let k): target = k
+            case .macro, .unknown: continue
+            }
+            guard let swapped = Self.nintendoPosition[target] else { continue }
+            binding.action = swapped == key ? .standard : .remap(swapped)
+            copy.setBinding(binding, for: key)
         }
         return copy
     }
+
+    /// The Nintendo button that sits where each Xbox face button does.
+    static let nintendoPosition: [ControllerKey: ControllerKey] = [.a: .b, .b: .a, .x: .y, .y: .x]
 
     // MARK: Helpers
 
