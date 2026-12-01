@@ -391,7 +391,7 @@
 "Turbo (rapid fire)" = "連射";
 "Turbo button" = "連射機能";
 "Turbo needs the Turbo switch on under Controller." = "連射を使うには「コントローラー」で連射機能をオンにしてください。";
-"Turn OpenVader on under Privacy & Security → Accessibility. If it is already on, a newer copy of the app needs it again: remove it with −, then click Allow… once more." = "「プライバシーとセキュリティ」→「アクセシビリティ」でOpenVaderをオンにしてください。アプリを更新済みで既にオンの場合は、「−」で削除し、「許可…」を押して再度追加してください。";
+"Under Privacy & Security, turn on OpenVader in Accessibility or Device Control and Data Access, depending on your macOS version. If a newer copy of OpenVader still needs permission, remove the old entry with −, then click Allow… again." = "「プライバシーとセキュリティ」で、macOSのバージョンに応じて「アクセシビリティ」または「デバイスの制御とデータへのアクセス」を開き、OpenVaderをオンにしてください。更新後も許可を求められる場合は、古い項目を「−」で削除し、「許可…」を押して再度追加してください。";
 "Turning" = "水平回転";
 "Turning is rotating the controller flat, as if looking around; leaning is tilting it sideways like a steering wheel." = "水平回転では、周囲を見回すように水平に回します。左右の傾きでは、ハンドルのように左右に傾けます。";
 "USB cable" = "USBケーブル";

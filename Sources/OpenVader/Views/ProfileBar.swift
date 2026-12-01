@@ -170,7 +170,7 @@ struct HostAccessBanner: View {
                         .font(.callout.weight(.semibold))
                     Text(model.hostPermission
                          ? localized("They work while OpenVader is running (it stays in the menu bar) and the controller is on the receiver or cable.")
-                         : localized("Turn OpenVader on under Privacy & Security → Accessibility. If it is already on, a newer copy of the app needs it again: remove it with −, then click Allow… once more."))
+                         : localized("Under Privacy & Security, turn on OpenVader in Accessibility or Device Control and Data Access, depending on your macOS version. If a newer copy of OpenVader still needs permission, remove the old entry with −, then click Allow… again."))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
