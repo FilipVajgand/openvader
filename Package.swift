@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "OpenVader",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "VaderKit", targets: ["VaderKit"]),
@@ -20,7 +21,8 @@ let package = Package(
         ),
         .executableTarget(
             name: "OpenVader",
-            dependencies: ["VaderKit"]
+            dependencies: ["VaderKit"],
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "VaderKitTests",

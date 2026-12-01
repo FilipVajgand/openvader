@@ -1,5 +1,6 @@
 #!/bin/sh
 # Builds OpenVader.app into ./build. Usage: scripts/build-app.sh [debug|release]
+# APP_OUTPUT=build/Other.app builds a separate copy.
 # UNIVERSAL=1 builds for both Apple silicon and Intel.
 # SIGN_IDENTITY=<certificate name or SHA-1> signs with a real certificate instead of ad hoc,
 # so macOS keeps the Accessibility permission across rebuilds.
@@ -14,10 +15,11 @@ swift build -c "$CONFIG" $ARCHS --product OpenVader
 swift build -c "$CONFIG" $ARCHS --product vaderctl
 BIN="$(swift build -c "$CONFIG" $ARCHS --show-bin-path)"
 
-APP=build/OpenVader.app
+APP="${APP_OUTPUT:-build/OpenVader.app}"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/OpenVader" "$APP/Contents/MacOS/OpenVader"
+cp -R "$BIN/OpenVader_OpenVader.bundle" "$APP/Contents/Resources/"
 cp "$BIN/vaderctl" build/vaderctl
 
 if [ ! -f build/AppIcon.icns ]; then

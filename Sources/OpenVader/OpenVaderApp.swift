@@ -17,24 +17,24 @@ struct OpenVaderApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .saveItem) {
-                Button("Save to Controller") { model.save() }
+                Button(localized("Save to Controller")) { model.save() }
                     .keyboardShortcut("s")
                     .disabled(!model.hasUnsavedChanges || !model.canWrite)
-                Button("Revert Changes") { model.revert() }
+                Button(localized("Revert Changes")) { model.revert() }
                     .disabled(!model.hasUnsavedChanges)
             }
             CommandGroup(after: .saveItem) {
                 Divider()
-                Button("Back Up Controller") { model.backupNow() }
+                Button(localized("Back Up Controller")) { model.backupNow() }
                     .keyboardShortcut("b", modifiers: [.command, .shift])
                     .disabled(!model.isConnected)
-                Button("Reload from Controller") { model.reloadAll() }
+                Button(localized("Reload from Controller")) { model.reloadAll() }
                     .keyboardShortcut("r")
                     .disabled(!model.isConnected)
             }
-            CommandMenu("Profile") {
+            CommandMenu(localized("Profile")) {
                 ForEach(0..<4, id: \.self) { i in
-                    Button("Profile \(i + 1)") { model.selectProfile(i) }
+                    Button(localized("Profile \(String(describing: i + 1))")) { model.selectProfile(i) }
                         .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))
                         .disabled(!model.isConnected)
                 }
@@ -64,8 +64,8 @@ struct MenuBarContent: View {
 
     var body: some View {
         if let info = model.info, model.isConnected {
-            Text("\(info.modelName) · \(info.batteryDescription)")
-            Text(model.connectionKind.rawValue)
+            Text("\(info.modelName) · \(info.displayBattery)")
+            Text(displayLabel(model.connectionKind.rawValue))
             Divider()
             ForEach(0..<4, id: \.self) { i in
                 Button {
@@ -79,14 +79,14 @@ struct MenuBarContent: View {
                 }
             }
         } else {
-            Text("No controller connected")
+            Text(localized("No controller connected"))
         }
         Divider()
-        Button("Open OpenVader") {
+        Button(localized("Open OpenVader")) {
             NSApp.activate(ignoringOtherApps: true)
             NSApp.windows.first { $0.canBecomeMain }?.makeKeyAndOrderFront(nil)
         }
-        Button("Quit") { NSApp.terminate(nil) }
+        Button(localized("Quit")) { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
 }

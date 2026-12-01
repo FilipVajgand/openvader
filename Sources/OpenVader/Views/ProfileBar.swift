@@ -13,52 +13,52 @@ struct ProfileBar: View {
     var body: some View {
         if let draft = model.draft {
             HStack(spacing: 10) {
-                Text("Profile \(model.selectedProfile + 1)")
+                Text(localized("Profile \(String(describing: model.selectedProfile + 1))"))
                     .font(.callout.weight(.semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Capsule().fill(Color.accentColor.opacity(0.15)))
-                TextField("Name", text: Binding(
+                TextField(localized("Name"), text: Binding(
                     get: { draft.mapping.name },
                     set: { model.draft?.mapping.name = $0 }))
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 180)
-                    .help("Up to 10 characters, stored on the controller")
+                    .help(localized("Up to 10 characters, stored on the controller"))
                 if model.versions?.active == model.selectedProfile {
-                    Label("Running", systemImage: "dot.radiowaves.left.and.right")
+                    Label(localized("Running"), systemImage: "dot.radiowaves.left.and.right")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Menu {
-                    Menu("Copy to Profile") {
+                    Menu(localized("Copy to Profile")) {
                         ForEach(0..<4, id: \.self) { i in
                             if i != model.selectedProfile {
-                                Button("Profile \(i + 1) – \(model.profileName(i))") { model.copySelectedProfile(to: i) }
+                                Button(localized("Profile \(String(describing: i + 1)) – \(model.profileName(i))")) { model.copySelectedProfile(to: i) }
                             }
                         }
                     }
                     Divider()
-                    Button("Save to Library…") { naming = draft.mapping.name }
-                    Button("Load from Library…") { showLibrary = true }
+                    Button(localized("Save to Library…")) { naming = draft.mapping.name }
+                    Button(localized("Load from Library…")) { showLibrary = true }
                     Divider()
-                    Button("Export…") { export() }
-                    Button("Import…") { importFile() }
+                    Button(localized("Export…")) { export() }
+                    Button(localized("Import…")) { importFile() }
                     Divider()
-                    Button("Reset to Factory Settings…", role: .destructive) { confirmReset = true }
+                    Button(localized("Reset to Factory Settings…"), role: .destructive) { confirmReset = true }
                 } label: {
-                    Label("Profile", systemImage: "ellipsis.circle")
+                    Label(localized("Profile"), systemImage: "ellipsis.circle")
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
                 .disabled(model.busy != nil)
             }
-            .confirmationDialog("Reset profile \(model.selectedProfile + 1) to factory settings?", isPresented: $confirmReset) {
-                Button("Reset", role: .destructive) { model.resetSelectedProfile() }
+            .confirmationDialog(localized("Reset profile \(String(describing: model.selectedProfile + 1)) to factory settings?"), isPresented: $confirmReset) {
+                Button(localized("Reset"), role: .destructive) { model.resetSelectedProfile() }
             } message: {
-                Text("Its buttons, sticks, triggers, gyro, vibration, lighting, macros and name go back to how the controller shipped. It is written immediately; a backup exists from when you connected.")
+                Text(localized("Its buttons, sticks, triggers, gyro, vibration, lighting, macros and name go back to how the controller shipped. It is written immediately; a backup exists from when you connected."))
             }
             .sheet(isPresented: $showLibrary) { LibrarySheet() }
             .sheet(isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
-                NameSheet(title: "Save to Library", name: naming ?? "") { name in
+                NameSheet(title: localized("Save to Library"), name: naming ?? "") { name in
                     model.saveToLibrary(name: name)
                     naming = nil
                 } cancel: { naming = nil }
@@ -67,12 +67,12 @@ struct ProfileBar: View {
     }
 
     private func export() {
-        guard let file = model.profileFile(named: model.profileName(model.selectedProfile)) else { return }
+        guard let file = model.profileFile(named: model.profileName(model.selectedProfile, forDisplay: false)) else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "ovprofile") ?? .json]
         panel.nameFieldStringValue = "\(file.name).ovprofile"
         if panel.runModal() == .OK, let url = panel.url {
-            do { try file.encoded().write(to: url, options: .atomic) } catch { model.errorMessage = error.localizedDescription }
+            do { try file.encoded().write(to: url, options: .atomic) } catch { model.errorMessage = displayError(error) }
         }
     }
 
@@ -83,7 +83,7 @@ struct ProfileBar: View {
         do {
             model.load(try ProfileFile.decode(Data(contentsOf: url)))
         } catch {
-            model.errorMessage = "That file is not an OpenVader profile."
+            model.errorMessage = localized("That file is not an OpenVader profile.")
         }
     }
 }
@@ -94,11 +94,11 @@ struct LibrarySheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Profile Library").font(.title2.weight(.semibold))
-            Text("Profiles saved on this Mac. Loading one replaces the selected profile's unsaved settings; save to write it to the controller.")
+            Text(localized("Profile Library")).font(.title2.weight(.semibold))
+            Text(localized("Profiles saved on this Mac. Loading one replaces the selected profile's unsaved settings; save to write it to the controller."))
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if model.profileLibrary.isEmpty {
-                Text("Nothing saved yet. Use Profile → Save to Library.").foregroundStyle(.secondary).padding(.vertical, 20)
+                Text(localized("Nothing saved yet. Use Profile → Save to Library.")).foregroundStyle(.secondary).padding(.vertical, 20)
             }
             List {
                 ForEach(model.profileLibrary) { file in
@@ -106,11 +106,11 @@ struct LibrarySheet: View {
                         VStack(alignment: .leading) {
                             Text(file.name).font(.headline)
                             Text(file.saved.formatted(date: .abbreviated, time: .shortened)
-                                 + (file.host == nil ? "" : " · keyboard & mouse"))
+                                 + (file.host == nil ? "" : localized(" · keyboard & mouse")))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Button("Load") {
+                        Button(localized("Load")) {
                             model.load(file)
                             dismiss()
                         }
@@ -122,7 +122,7 @@ struct LibrarySheet: View {
             .frame(minHeight: 220)
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button(localized("Done")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(24)
@@ -139,11 +139,11 @@ struct NameSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(title).font(.title2.weight(.semibold))
-            TextField("Name", text: $name).textFieldStyle(.roundedBorder)
+            TextField(localized("Name"), text: $name).textFieldStyle(.roundedBorder)
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel, action: cancel)
-                Button("Save") { save(name.trimmingCharacters(in: .whitespaces)) }
+                Button(localized("Cancel"), role: .cancel, action: cancel)
+                Button(localized("Save")) { save(name.trimmingCharacters(in: .whitespaces)) }
                     .keyboardShortcut(.defaultAction)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
@@ -165,19 +165,19 @@ struct HostAccessBanner: View {
                     .foregroundStyle(model.hostPermission ? Color.accentColor : .orange)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(model.hostPermission
-                         ? "Keyboard and mouse actions run on this Mac"
-                         : "Allow OpenVader to control the keyboard and mouse")
+                         ? localized("Keyboard and mouse actions run on this Mac")
+                         : localized("Allow OpenVader to control the keyboard and mouse"))
                         .font(.callout.weight(.semibold))
                     Text(model.hostPermission
-                         ? "They work while OpenVader is running (it stays in the menu bar) and the controller is on the receiver or cable."
-                         : "Turn OpenVader on under Privacy & Security → Accessibility. If it is already on, a newer copy of the app needs it again: remove it with −, then click Allow… once more.")
+                         ? localized("They work while OpenVader is running (it stays in the menu bar) and the controller is on the receiver or cable.")
+                         : localized("Turn OpenVader on under Privacy & Security → Accessibility. If it is already on, a newer copy of the app needs it again: remove it with −, then click Allow… once more."))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 if !model.hostPermission {
-                    Button("Allow…") { model.requestHostPermission() }
+                    Button(localized("Allow…")) { model.requestHostPermission() }
                 } else if model.hostEngineRunning {
-                    Label("Active", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
+                    Label(localized("Active"), systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
                 }
             }
             .padding(12)
@@ -205,11 +205,11 @@ struct KeyStrokePicker: View {
                     }
                 }
                 .frame(minWidth: 110)
-                Button(recording ? "Press a key…" : "Record") { recording ? stop() : start() }
-                    .help("Press the key on the keyboard instead of picking it")
+                Button(recording ? localized("Press a key…") : localized("Record")) { recording ? stop() : start() }
+                    .help(localized("Press the key on the keyboard instead of picking it"))
             }
             HStack(spacing: 4) {
-                Text("Hold").font(.caption).foregroundStyle(.secondary)
+                Text(localized("Hold")).font(.caption).foregroundStyle(.secondary)
                 ForEach([("⌘", KeyStroke.Modifiers.command, "Command"), ("⌥", .option, "Option"),
                          ("⌃", .control, "Control"), ("⇧", .shift, "Shift")], id: \.0) { label, mod, name in
                     Toggle(label, isOn: Binding(get: { stroke.modifiers.contains(mod) }, set: { on in
@@ -217,7 +217,7 @@ struct KeyStrokePicker: View {
                     }))
                     .toggleStyle(.button)
                     .fixedSize()
-                    .help("Hold \(name) with the key")
+                    .help(localized("Hold \(name) with the key"))
                 }
             }
         }

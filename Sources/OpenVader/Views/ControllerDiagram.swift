@@ -43,7 +43,7 @@ struct ControllerDiagram: View {
             frontShoulders
             frontControls
             if showsBack {
-                Text("BACK  ·  seen through the controller, so left stays left")
+                Text(localized("BACK  ·  seen through the controller, so left stays left"))
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .position(x: Self.width / 2, y: Self.backRect.minY - 18)
@@ -91,7 +91,7 @@ struct ControllerDiagram: View {
         view
             .contentShape(Rectangle())
             .onTapGesture { onTap?(key) }
-            .help(key.name)
+            .help(displayLabel(key.name))
             .accessibilityElement()
             .accessibilityLabel(key.name)
             .accessibilityAddTraits(onTap == nil ? [] : .isButton)
@@ -181,9 +181,9 @@ struct ControllerDiagram: View {
                 .frame(width: 0.217 * r.width, height: 0.209 * r.height)
                 .position(b(0.5, 0.167))
             RoundedRectangle(cornerRadius: 2).fill(Color(white: 0.3)).frame(width: 14, height: 4).position(b(0.5, 0.255))
-            slider(center: b(0.328, 0.342), vertical: true, help: "Left trigger switch: click or travel")
-            slider(center: b(0.672, 0.342), vertical: true, help: "Right trigger switch: click or travel")
-            slider(center: b(0.5, 0.539), vertical: false, help: "Mode switch: receiver/cable · Bluetooth · Switch")
+            slider(center: b(0.328, 0.342), vertical: true, help: localized("Left trigger switch: click or travel"))
+            slider(center: b(0.672, 0.342), vertical: true, help: localized("Right trigger switch: click or travel"))
+            slider(center: b(0.5, 0.539), vertical: false, help: localized("Mode switch: receiver/cable · Bluetooth · Switch"))
             ForEach(0..<3, id: \.self) { i in
                 Circle().fill(Self.goldLine.opacity(0.9)).frame(width: 5, height: 5)
                     .position(b(0.468 + CGFloat(i) * 0.032, 0.643))

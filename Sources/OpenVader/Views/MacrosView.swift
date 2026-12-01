@@ -12,25 +12,25 @@ struct MacrosView: View {
     private var userMacros: [Macro] { draft.macros.macros.filter { draft.host.action(for: $0.trigger) == nil } }
 
     var body: some View {
-        Page(title: "Macros",
-             subtitle: "A macro is a sequence of button presses the controller plays by itself when you press its trigger button. Up to \(MacroStore.maxMacros) per profile.") {
-            Label("Macro storage on the Vader 5 Pro is reverse-engineered and has had less testing than the other pages. Your profiles are backed up automatically each time you connect.",
+        Page(title: localized("Macros"),
+             subtitle: localized("A macro is a sequence of button presses the controller plays by itself when you press its trigger button. Up to \(String(describing: MacroStore.maxMacros)) per profile.")) {
+            Label(localized("Macro storage on the Vader 5 Pro is reverse-engineered and has had less testing than the other pages. Your profiles are backed up automatically each time you connect."),
                   systemImage: "flask")
                 .font(.callout)
                 .foregroundStyle(.secondary)
 
             HStack(alignment: .top, spacing: 18) {
-                Card("On this profile", symbol: "list.bullet") {
+                Card(localized("On this profile"), symbol: "list.bullet") {
                     if userMacros.isEmpty {
-                        Text("No macros yet.").foregroundStyle(.secondary)
+                        Text(localized("No macros yet.")).foregroundStyle(.secondary)
                     }
                     ForEach(userMacros) { m in
                         Button { editing = m.trigger } label: {
                             HStack {
-                                Text(m.trigger.name).font(.headline).frame(width: 44, alignment: .leading)
+                                Text(displayLabel(m.trigger.name)).font(.headline).frame(minWidth: 44, alignment: .leading)
                                 VStack(alignment: .leading) {
-                                    Text(m.name.isEmpty ? "Untitled" : m.name)
-                                    Text("\(m.steps.count) steps · \(m.duration) ms · \(m.playback.title.lowercased())")
+                                    Text(m.name.isEmpty ? localized("Untitled") : m.name)
+                                    Text(localized("\(String(describing: m.steps.count)) steps · \(String(describing: m.duration)) ms · \(String(describing: displayLabel(m.playback.title.lowercased())))"))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
@@ -42,21 +42,21 @@ struct MacrosView: View {
                         .buttonStyle(.plain)
                     }
                     Divider()
-                    Menu("New Macro On…") {
+                    Menu(localized("New Macro On…")) {
                         ForEach(Self.triggers.filter { draft.macros.macro(for: $0) == nil }) { key in
-                            Button(key.name) { create(on: key) }
+                            Button(displayLabel(key.name)) { create(on: key) }
                         }
                     }
                     .disabled(draft.macros.macros.count >= MacroStore.maxMacros)
                     if !model.macroLibrary.isEmpty {
-                        Menu("Add from Library") {
+                        Menu(localized("Add from Library")) {
                             ForEach(Array(model.macroLibrary.enumerated()), id: \.offset) { i, m in
-                                Menu(m.name.isEmpty ? "Untitled" : m.name) {
+                                Menu(m.name.isEmpty ? localized("Untitled") : m.name) {
                                     ForEach(Self.triggers.filter { draft.macros.macro(for: $0) == nil }) { key in
-                                        Button("On \(key.name)") { add(m, on: key) }
+                                        Button(localized("On \(displayLabel(key.name))")) { add(m, on: key) }
                                     }
                                     Divider()
-                                    Button("Remove from Library", role: .destructive) { model.removeMacroFromLibrary(at: i) }
+                                    Button(localized("Remove from Library"), role: .destructive) { model.removeMacroFromLibrary(at: i) }
                                 }
                             }
                         }
@@ -70,8 +70,8 @@ struct MacrosView: View {
                         delete(key)
                     }
                 } else {
-                    Card("Editor", symbol: "pencil") {
-                        Text("Select a macro or create a new one.").foregroundStyle(.secondary)
+                    Card(localized("Editor"), symbol: "pencil") {
+                        Text(localized("Select a macro or create a new one.")).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -113,43 +113,43 @@ struct MacroEditor: View {
     @State private var held: Set<ControllerKey> = []
 
     var body: some View {
-        Card("Macro on \(macro.trigger.name)", symbol: "repeat.circle",
+        Card(localized("Macro on \(displayLabel(macro.trigger.name))"), symbol: "repeat.circle",
              trailing: AnyView(HStack {
-                 Menu("Copy") {
-                     Button("Save to Library") { model.saveMacroToLibrary(macro) }
+                 Menu(localized("Copy")) {
+                     Button(localized("Save to Library")) { model.saveMacroToLibrary(macro) }
                      Divider()
                      ForEach(0..<4, id: \.self) { i in
                          if i != model.selectedProfile {
-                             Button("To Profile \(i + 1) – \(model.profileName(i))") { model.copyMacro(macro, toProfile: i) }
+                             Button(localized("To Profile \(String(describing: i + 1)) – \(model.profileName(i))")) { model.copyMacro(macro, toProfile: i) }
                          }
                      }
                  }
                  .fixedSize()
-                 Button("Delete", role: .destructive, action: onDelete)
+                 Button(localized("Delete"), role: .destructive, action: onDelete)
              })) {
-            TextField("Name", text: Binding(get: { macro.name }, set: { name in
+            TextField(localized("Name"), text: Binding(get: { macro.name }, set: { name in
                 // 20 bytes of UTF-8 fit on the controller; never cut a character in half.
                 var trimmed = name
                 while trimmed.utf8.count > 20 { trimmed.removeLast() }
                 macro.name = trimmed
             }))
-            Picker("Plays", selection: $macro.playback) {
-                ForEach(Macro.Playback.allCases, id: \.self) { Text($0.title).tag($0) }
+            Picker(localized("Plays"), selection: $macro.playback) {
+                ForEach(Macro.Playback.allCases, id: \.self) { Text(displayLabel($0.title)).tag($0) }
             }
             if macro.playback != .once {
-                ValueSlider(title: "Pause between repeats", value: $macro.repeatInterval, range: 0...2000, unit: " ms")
+                ValueSlider(title: localized("Pause between repeats"), value: $macro.repeatInterval, range: 0...2000, unit: " ms")
             }
 
             HStack {
-                Text("Steps").font(.subheadline.weight(.semibold))
+                Text(localized("Steps")).font(.subheadline.weight(.semibold))
                 Spacer()
                 if recording {
-                    Text("Recording… press buttons on the controller").foregroundStyle(.red).font(.caption)
-                    Button("Stop") { stopRecording() }
+                    Text(localized("Recording… press buttons on the controller")).foregroundStyle(.red).font(.caption)
+                    Button(localized("Stop")) { stopRecording() }
                 } else {
-                    Button { startRecording() } label: { Label("Record", systemImage: "record.circle") }
+                    Button { startRecording() } label: { Label(localized("Record"), systemImage: "record.circle") }
                     Button { macro.steps += Macro.tap([.a]) } label: { Image(systemName: "plus") }
-                        .help("Add a tap")
+                        .help(localized("Add a tap"))
                 }
             }
 
@@ -157,7 +157,7 @@ struct MacroEditor: View {
                 VStack(spacing: 4) {
                     ForEach(Array((recording ? recorded : macro.steps).enumerated()), id: \.element.id) { i, step in
                         if recording {
-                            HStack { Text("\(step.event.title) \(step.key.name)"); Spacer(); Text("\(step.delay) ms") }
+                            HStack { Text(localized("\(displayLabel(step.event.title)) \(displayLabel(step.key.name))")); Spacer(); Text("\(step.delay) ms") }
                                 .font(.callout)
                         } else {
                             StepRow(step: $macro.steps[i]) { macro.steps.remove(at: i) }
@@ -166,7 +166,7 @@ struct MacroEditor: View {
                 }
             }
             .frame(minHeight: 160, maxHeight: 320)
-            Text("Total \(macro.duration) ms. Delays are the wait after each step.")
+            Text(localized("Total \(String(describing: macro.duration)) ms. Delays are the wait after each step."))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .onChange(of: model.input.buttons) { old, new in
@@ -211,14 +211,14 @@ struct StepRow: View {
     var body: some View {
         HStack {
             Picker("", selection: $step.event) {
-                ForEach(Macro.Event.allCases, id: \.self) { Text($0.title).tag($0) }
+                ForEach(Macro.Event.allCases, id: \.self) { Text(displayLabel($0.title)).tag($0) }
             }
             .labelsHidden().frame(width: 90)
             Picker("", selection: $step.key) {
-                ForEach(ControllerKey.macroOutputs) { Text($0.name).tag($0) }
+                ForEach(ControllerKey.macroOutputs) { Text(displayLabel($0.name)).tag($0) }
             }
             .labelsHidden().frame(width: 140)
-            Text("then wait")
+            Text(localized("then wait"))
             TextField("ms", value: $step.delay, format: .number).frame(width: 60)
             Text("ms")
             Spacer()

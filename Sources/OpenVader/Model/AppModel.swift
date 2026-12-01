@@ -111,16 +111,16 @@ enum Pane: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .buttons: "Buttons"
-        case .sticks: "Sticks"
-        case .triggers: "Triggers"
-        case .gyro: "Gyro"
-        case .vibration: "Vibration"
-        case .lighting: "Lighting"
-        case .macros: "Macros"
-        case .test: "Live test"
-        case .settings: "Controller"
-        case .backups: "Backups"
+        case .buttons: localized("Buttons")
+        case .sticks: localized("Sticks")
+        case .triggers: localized("Triggers")
+        case .gyro: localized("Gyro")
+        case .vibration: localized("Vibration")
+        case .lighting: localized("Lighting")
+        case .macros: localized("Macros")
+        case .test: localized("Live test")
+        case .settings: localized("Controller")
+        case .backups: localized("Backups")
         }
     }
 
@@ -256,9 +256,10 @@ final class AppModel {
         return d.mapping.isLayoutSupported && busy == nil
     }
 
-    func profileName(_ i: Int) -> String {
+    func profileName(_ i: Int, forDisplay: Bool = true) -> String {
         let name = drafts[i]?.mapping.name ?? saved.first { $0.index == i }?.mapping.name ?? ""
-        return name.isEmpty ? "Profile \(i + 1)" : name
+        guard name.isEmpty else { return name }
+        return forDisplay ? localized("Profile \(String(i + 1))") : "Profile \(i + 1)"
     }
 
     // MARK: Connection
@@ -355,7 +356,7 @@ final class AppModel {
                 }
             } catch {
                 DispatchQueue.main.async {
-                    self?.state = .failed((error as? LocalizedError)?.errorDescription ?? "\(error)")
+                    self?.state = .failed(displayError(error))
                 }
             }
         }
@@ -421,7 +422,7 @@ final class AppModel {
                 switch result {
                 case .success(let value): done(value)
                 case .failure(let error):
-                    self.errorMessage = (error as? LocalizedError)?.errorDescription ?? "\(error)"
+                    self.errorMessage = displayError(error)
                 }
             }
         }
@@ -431,7 +432,7 @@ final class AppModel {
         guard i != selectedProfile || versions?.active != i else { return }
         selectedProfile = i
         guard versions?.active != i else { return }
-        perform("Switching to profile \(i + 1)…") { device, _ in
+        perform(localized("Switching to profile \(String(describing: i + 1))…")) { device, _ in
             try device.activate(profile: i)
             return try device.profileVersions()
         } then: { self.versions = $0 }
@@ -445,7 +446,7 @@ final class AppModel {
         let macros = d.macros != s.macros ? d.macros : nil
         let layout = d.host.switchLayout
         let layoutChanged = layout != savedHost(i).switchLayout
-        perform("Saving profile \(i + 1)…", showsProgress: true) { device, progress in
+        perform(localized("Saving profile \(String(describing: i + 1))…"), showsProgress: true) { device, progress in
             let snapshot = try device.commit(profile: i, mapping: mapping, lighting: lighting, macros: macros, progress: progress)
             // Switch mode plays each profile's own Switch copy (mapping, macros and lighting),
             // which only changes when copied.
@@ -459,7 +460,7 @@ final class AppModel {
             self.replaceSaved(snapshot)
             self.drafts[i] = self.makeDraft(snapshot)
             self.versions = versions
-            self.notice = "Saved to the controller and verified."
+            self.notice = localized("Saved to the controller and verified.")
             self.updateEngine()
         }
     }
@@ -482,7 +483,7 @@ final class AppModel {
     }
 
     func reloadAll() {
-        perform("Reading profiles…", showsProgress: true) { device, progress in
+        perform(localized("Reading profiles…"), showsProgress: true) { device, progress in
             (try device.readAllSnapshots(progress: progress), try device.profileVersions(), try device.hardwareStatus())
         } then: { snapshots, versions, hardware in
             self.saved = snapshots
@@ -495,21 +496,21 @@ final class AppModel {
     // MARK: Settings
 
     func setSleep(_ minutes: Int) {
-        perform("Updating sleep time…") { device, _ in
+        perform(localized("Updating sleep time…")) { device, _ in
             try device.setSleepTime(minutes: minutes)
             return try device.hardwareStatus()
         } then: { self.hardware = $0 }
     }
 
     func setFeature(_ f: DeviceFeature, _ on: Bool) {
-        perform("Updating \(f.title.lowercased())…") { device, _ in
+        perform(localized("Updating \(String(describing: displayLabel(f.title).lowercased()))…")) { device, _ in
             try device.setFeature(f, enabled: on)
             return try device.hardwareStatus()
         } then: { self.hardware = $0 }
     }
 
     func setThirdParty(_ on: Bool) {
-        perform("Updating takeover setting…") { device, _ in
+        perform(localized("Updating takeover setting…")) { device, _ in
             try device.setDataReport(thirdParty: on)
             return try device.dataReportStatus()
         } then: { self.dataReport = $0 }
@@ -518,9 +519,9 @@ final class AppModel {
     func copyToSwitchMode() {
         let i = selectedProfile
         let layout = savedHost(i).switchLayout
-        perform("Copying to Switch mode…") { device, _ in
+        perform(localized("Copying to Switch mode…")) { device, _ in
             try device.saveToSwitchMode(profile: i, faceButtons: layout)
-        } then: { self.notice = "Profile \(i + 1)'s Switch-mode copy is up to date." }
+        } then: { self.notice = localized("Profile \(String(describing: i + 1))'s Switch-mode copy is up to date.") }
     }
 
     func rumble(gripLeft: UInt8, gripRight: UInt8, triggerLeft: UInt8 = 0, triggerRight: UInt8 = 0, seconds: Double = 0.5) {
@@ -533,21 +534,21 @@ final class AppModel {
     }
 
     func setPrecision(_ code: Int) {
-        perform("Updating stick precision…") { device, _ in
+        perform(localized("Updating stick precision…")) { device, _ in
             try device.setJoystickPrecision(code)
             return try device.hardwareStatus()
         } then: { self.hardware = $0 }
     }
 
     func setSensitivity(_ value: Int) {
-        perform("Updating center sensitivity…") { device, _ in
+        perform(localized("Updating center sensitivity…")) { device, _ in
             try device.setJoystickSensitivity(value)
             return try device.hardwareStatus()
         } then: { self.hardware = $0 }
     }
 
     func setNickname(_ name: String) {
-        perform("Renaming the controller…") { device, _ in
+        perform(localized("Renaming the controller…")) { device, _ in
             try device.writeNickname(name)
             return try device.readNickname()
         } then: { self.nickname = $0 }
@@ -561,7 +562,7 @@ final class AppModel {
             do {
                 firmware = try await FirmwareCheck.check(info)
             } catch {
-                firmwareError = "Could not reach Flydigi's update service: \(error.localizedDescription)"
+                firmwareError = localized("Could not reach Flydigi's update service: \(displayError(error))")
             }
             checkingFirmware = false
         }
@@ -572,7 +573,7 @@ final class AppModel {
     /// Writes the factory profile, lighting and macros into the selected slot.
     func resetSelectedProfile() {
         let i = selectedProfile
-        perform("Resetting profile \(i + 1)…", showsProgress: true) { device, progress in
+        perform(localized("Resetting profile \(String(describing: i + 1))…"), showsProgress: true) { device, progress in
             (try device.resetToFactory(profile: i, progress: progress), try device.profileVersions())
         } then: { snapshot, versions in
             self.hostStore.set(HostProfileMappings(), controller: self.controllerKey, profile: i)
@@ -580,7 +581,7 @@ final class AppModel {
             self.replaceSaved(snapshot)
             self.drafts[i] = self.makeDraft(snapshot)
             self.versions = versions
-            self.notice = "Profile \(i + 1) is back to factory settings."
+            self.notice = localized("Profile \(String(describing: i + 1)) is back to factory settings.")
             self.updateEngine()
         }
     }
@@ -598,7 +599,7 @@ final class AppModel {
         t.host = source.host
         drafts[target] = t
         selectProfile(target)
-        notice = "Copied into profile \(target + 1). Save to write it to the controller."
+        notice = localized("Copied into profile \(String(describing: target + 1)). Save to write it to the controller.")
     }
 
     func profileFile(named name: String) -> ProfileFile? {
@@ -613,9 +614,9 @@ final class AppModel {
         do {
             try file.saveToLibrary()
             profileLibrary = ProfileFile.library()
-            notice = "Saved \"\(name)\" to your profile library."
+            notice = localized("Saved \"\(name)\" to your profile library.")
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = displayError(error)
         }
     }
 
@@ -628,7 +629,7 @@ final class AppModel {
     func load(_ file: ProfileFile) {
         guard var d = draft, let mapping = file.mappingProfile else { return }
         guard mapping.isLayoutSupported else {
-            errorMessage = "That profile uses mapping layout \(mapping.layoutDescription), which OpenVader cannot write."
+            errorMessage = localized("That profile uses mapping layout \(mapping.layoutDescription), which OpenVader cannot write.")
             return
         }
         let tag = d.mapping.dataVersion
@@ -643,7 +644,7 @@ final class AppModel {
         if let m = file.macroStore, m.size == d.macros.size { d.macros = m }
         d.host = file.host ?? HostProfileMappings()
         draft = d
-        notice = "Loaded \"\(file.name)\". Save to write it to the controller."
+        notice = localized("Loaded \"\(file.name)\". Save to write it to the controller.")
     }
 
     // MARK: Macro library
@@ -652,7 +653,7 @@ final class AppModel {
         macroLibrary.removeAll { $0.name == macro.name && $0.steps == macro.steps }
         macroLibrary.insert(macro, at: 0)
         MacroLibrary.save(macroLibrary)
-        notice = "Saved \"\(macro.name)\" to your macro library."
+        notice = localized("Saved \"\(macro.name)\" to your macro library.")
     }
 
     /// Puts a macro on another profile's draft (replacing one on the same button).
@@ -660,14 +661,14 @@ final class AppModel {
         guard var d = drafts[target] else { return }
         d.macros.macros.removeAll { $0.trigger == macro.trigger }
         guard d.macros.macros.count < MacroStore.maxMacros else {
-            errorMessage = "Profile \(target + 1) already holds \(MacroStore.maxMacros) macros."
+            errorMessage = localized("Profile \(String(describing: target + 1)) already holds \(String(describing: MacroStore.maxMacros)) macros.")
             return
         }
         d.macros.macros.append(macro)
         if d.host.action(for: macro.trigger) != nil { d.host.setAction(nil, for: macro.trigger) }
         d.mapping.setBinding(ButtonBinding(action: .macro), for: macro.trigger)
         drafts[target] = d
-        notice = "Copied to profile \(target + 1). Save that profile to write it."
+        notice = localized("Copied to profile \(String(describing: target + 1)). Save that profile to write it.")
     }
 
     func removeMacroFromLibrary(at index: Int) {
@@ -735,7 +736,7 @@ final class AppModel {
     // MARK: Backups
 
     func backupNow(to url: URL? = nil) {
-        perform("Backing up…", showsProgress: true) { device, progress in
+        perform(localized("Backing up…"), showsProgress: true) { device, progress in
             let backup = try device.backup(progress: progress)
             if let url {
                 try backup.encoded().write(to: url, options: .atomic)
@@ -744,12 +745,12 @@ final class AppModel {
             return try backup.saveToDefaultLocation()
         } then: { url in
             self.lastBackupURL = url
-            self.notice = "Backup saved: \(url.lastPathComponent)"
+            self.notice = localized("Backup saved: \(String(describing: url.lastPathComponent))")
         }
     }
 
     func restore(_ backup: DeviceBackup, only: Set<Int>?) {
-        perform("Restoring…", showsProgress: true) { device, progress in
+        perform(localized("Restoring…"), showsProgress: true) { device, progress in
             let safety = try device.backup()
             _ = try safety.saveToDefaultLocation(label: "before-restore")
             try device.restore(backup, only: only, progress: progress)
@@ -758,7 +759,7 @@ final class AppModel {
             self.saved = snapshots
             self.resetDrafts()
             self.versions = versions
-            self.notice = "Restored and verified."
+            self.notice = localized("Restored and verified.")
             self.updateEngine()
         }
     }
