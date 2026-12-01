@@ -6,8 +6,8 @@ struct SticksView: View {
     @Binding var draft: ProfileDraft
 
     var body: some View {
-        Page(title: "Sticks",
-             subtitle: "Dead zones and response curves run on the controller. OpenVader compiles your curve into the nine-point table the firmware plays.") {
+        Page(title: localized("Sticks"),
+             subtitle: localized("Dead zones and response curves run on the controller. OpenVader compiles your curve into the nine-point table the firmware plays.")) {
             HStack(alignment: .top, spacing: 18) {
                 ForEach(Side.allCases) { side in
                     StickEditor(
@@ -52,54 +52,54 @@ struct StickEditor: View {
     }
 
     var body: some View {
-        Card("\(side.title) stick", symbol: side == .left ? "l.joystick" : "r.joystick") {
-            Picker("Use as", selection: use) {
-                Text("Stick").tag(Use.stick)
-                Section("On the Mac") {
-                    Text("Mouse pointer").tag(Use.mouse)
-                    Text("WASD keys").tag(Use.wasd)
-                    Text("Arrow keys").tag(Use.arrows)
-                    Text("Scrolling").tag(Use.scroll)
+        Card(localized("\(displayLabel(side.title)) stick"), symbol: side == .left ? "l.joystick" : "r.joystick") {
+            Picker(localized("Use as"), selection: use) {
+                Text(localized("Stick")).tag(Use.stick)
+                Section(localized("On the Mac")) {
+                    Text(localized("Mouse pointer")).tag(Use.mouse)
+                    Text(localized("WASD keys")).tag(Use.wasd)
+                    Text(localized("Arrow keys")).tag(Use.arrows)
+                    Text(localized("Scrolling")).tag(Use.scroll)
                 }
             }
             if let h = host {
                 hostEditor(h)
             } else if !settings.isStick {
-                Label("This stick is mapped to keyboard or mouse output by Flydigi's Windows app, so it has no curve here.",
+                Label(localized("This stick is mapped to keyboard or mouse output by Flydigi's Windows app, so it has no curve here."),
                       systemImage: "info.circle")
                     .foregroundStyle(.secondary)
             } else {
-                Picker("Response", selection: Binding(get: { settings.curve }, set: { c in
+                Picker(localized("Response"), selection: Binding(get: { settings.curve }, set: { c in
                     var s = settings
                     s.apply(c)
                     if c != .custom { s.deadZone = settings.deadZone; s.outerDeadZone = settings.outerDeadZone }
                     settings = s
                 })) {
-                    ForEach(StickSettings.Curve.allCases) { Text($0.title).tag($0) }
+                    ForEach(StickSettings.Curve.allCases) { Text(displayLabel($0.title)).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Text(settings.curve.help).font(.caption).foregroundStyle(.secondary)
+                Text(displayLabel(settings.curve.help)).font(.caption).foregroundStyle(.secondary)
 
                 CurveGraph(settings: $settings, liveTravel: min(1, (live.x * live.x + live.y * live.y).squareRoot()))
                     .frame(height: 220)
 
-                ValueSlider(title: "Dead zone", value: $settings.deadZone, range: 0...50, unit: " %",
-                            help: "Movement inside this range is ignored. Raise it if the stick drifts.")
-                ValueSlider(title: "Outer dead zone", value: $settings.outerDeadZone, range: 0...50, unit: " %",
-                            help: "The last part of the travel already counts as full deflection.")
-                Toggle("Circular range", isOn: $settings.circular)
+                ValueSlider(title: localized("Dead zone"), value: $settings.deadZone, range: 0...50, unit: " %",
+                            help: localized("Movement inside this range is ignored. Raise it if the stick drifts."))
+                ValueSlider(title: localized("Outer dead zone"), value: $settings.outerDeadZone, range: 0...50, unit: " %",
+                            help: localized("The last part of the travel already counts as full deflection."))
+                Toggle(localized("Circular range"), isOn: $settings.circular)
                 Text(settings.circular
-                     ? "Diagonals stop at the unit circle, like most console controllers."
-                     : "Diagonals can reach the corners (about 1.19× on the diagonal).")
+                     ? localized("Diagonals stop at the unit circle, like most console controllers.")
+                     : localized("Diagonals can reach the corners (about 1.19× on the diagonal)."))
                     .font(.caption).foregroundStyle(.secondary)
 
                 HStack(alignment: .center, spacing: 14) {
                     StickDot(value: live, deadZone: Double(settings.deadZone) / 100)
                         .frame(width: 96, height: 96)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Live").font(.caption.weight(.semibold))
+                        Text(localized("Live")).font(.caption.weight(.semibold))
                         Text(String(format: "x %+.2f  y %+.2f", live.x, live.y)).monospacedDigit()
-                        Text("Table: " + settings.bank.map(String.init).joined(separator: " "))
+                        Text(localized("Table: ") + settings.bank.map(String.init).joined(separator: " "))
                             .font(.caption2).foregroundStyle(.tertiary)
                     }
                     .font(.caption)
@@ -112,21 +112,21 @@ struct StickEditor: View {
 extension StickEditor {
     @ViewBuilder
     func hostEditor(_ h: StickHostSettings) -> some View {
-        Text("Games stop seeing this stick while OpenVader uses it on the Mac.")
+        Text(localized("Games stop seeing this stick while OpenVader uses it on the Mac."))
             .font(.caption).foregroundStyle(.secondary)
         switch h.mode {
         case .mouse(let speed):
-            ValueSlider(title: "Pointer speed", value: Binding(get: { speed }, set: { host?.mode = .mouse(speed: $0) }),
+            ValueSlider(title: localized("Pointer speed"), value: Binding(get: { speed }, set: { host?.mode = .mouse(speed: $0) }),
                         range: 1...100)
         case .scroll(let speed):
-            ValueSlider(title: "Scroll speed", value: Binding(get: { speed }, set: { host?.mode = .scroll(speed: $0) }),
+            ValueSlider(title: localized("Scroll speed"), value: Binding(get: { speed }, set: { host?.mode = .scroll(speed: $0) }),
                         range: 1...100)
         case .keys(let up, let down, let left, let right, let eight):
-            Toggle("Diagonals press two keys", isOn: Binding(get: { eight }, set: {
+            Toggle(localized("Diagonals press two keys"), isOn: Binding(get: { eight }, set: {
                 host?.mode = .keys(up: up, down: down, left: left, right: right, eightWay: $0)
             }))
         }
-        ValueSlider(title: "Dead zone", value: Binding(get: { h.deadZone }, set: { host?.deadZone = $0 }),
+        ValueSlider(title: localized("Dead zone"), value: Binding(get: { h.deadZone }, set: { host?.deadZone = $0 }),
                     range: 0...50, unit: " %")
         HStack(spacing: 14) {
             StickDot(value: live, deadZone: Double(h.deadZone) / 100).frame(width: 96, height: 96)
@@ -190,10 +190,10 @@ struct CurveGraph: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                Text("stick travel →").font(.caption2).foregroundStyle(.tertiary).padding(4)
+                Text(localized("stick travel →")).font(.caption2).foregroundStyle(.tertiary).padding(4)
             }
             .overlay(alignment: .topLeading) {
-                Text("output").font(.caption2).foregroundStyle(.tertiary).padding(4)
+                Text(localized("output")).font(.caption2).foregroundStyle(.tertiary).padding(4)
             }
         }
     }

@@ -37,7 +37,7 @@ struct LayoutWarning: View {
 
     var body: some View {
         if model.section.isProfileSection, let d = model.draft, !d.mapping.isLayoutSupported {
-            Label("This profile uses mapping layout \(d.mapping.layoutDescription), which OpenVader has not been checked against. It is shown read-only so nothing can be written to the wrong place.",
+            Label(localized("This profile uses mapping layout \(d.mapping.layoutDescription), which OpenVader has not been checked against. It is shown read-only so nothing can be written to the wrong place."),
                   systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
                 .padding(10)
@@ -116,8 +116,8 @@ struct KeyPicker: View {
 
     var body: some View {
         Picker(title, selection: $key) {
-            if allowsNone { Text("None").tag(ControllerKey?.none) }
-            ForEach(choices) { k in Text(k.name).tag(ControllerKey?.some(k)) }
+            if allowsNone { Text(localized("None")).tag(ControllerKey?.none) }
+            ForEach(choices) { k in Text(displayLabel(k.name)).tag(ControllerKey?.some(k)) }
         }
     }
 }

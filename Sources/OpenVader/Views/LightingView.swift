@@ -5,16 +5,16 @@ struct LightingView: View {
     @Binding var draft: ProfileDraft
 
     var body: some View {
-        Page(title: "Lighting",
-             subtitle: "Each profile has its own lighting. The controller plays colour frames that OpenVader generates for the effect you pick.") {
+        Page(title: localized("Lighting"),
+             subtitle: localized("Each profile has its own lighting. The controller plays colour frames that OpenVader generates for the effect you pick.")) {
             if !draft.lighting.isValid {
-                Card("Not available", symbol: "exclamationmark.triangle") {
-                    Text("The controller returned a lighting format OpenVader does not recognise (\(draft.lighting.bytes.count) bytes), so lighting is read-only for this profile.")
+                Card(localized("Not available"), symbol: "exclamationmark.triangle") {
+                    Text(localized("The controller returned a lighting format OpenVader does not recognise (\(String(describing: draft.lighting.bytes.count)) bytes), so lighting is read-only for this profile."))
                 }
             } else {
                 HStack(alignment: .top, spacing: 18) {
-                    Card("Effect", symbol: "light.max") {
-                        Picker("Effect", selection: Binding(
+                    Card(localized("Effect"), symbol: "light.max") {
+                        Picker(localized("Effect"), selection: Binding(
                             get: { draft.lightingEffect },
                             set: { e in
                                 var colors = draft.lightingColors
@@ -23,19 +23,19 @@ struct LightingView: View {
                                 }
                                 draft.setLighting(effect: e, colors: colors)
                             })) {
-                            ForEach(LightingEffect.editable) { Text($0.title).tag($0) }
-                            if draft.lightingEffect == .factory { Text("Factory animation (keep)").tag(LightingEffect.factory) }
+                            ForEach(LightingEffect.editable) { Text(displayLabel($0.title)).tag($0) }
+                            if draft.lightingEffect == .factory { Text(localized("Factory animation (keep)")).tag(LightingEffect.factory) }
                         }
                         .pickerStyle(.radioGroup)
                         .labelsHidden()
 
                         if draft.lightingEffect.hasDirection {
                             Divider()
-                            Picker("Direction", selection: Binding(
+                            Picker(localized("Direction"), selection: Binding(
                                 get: { draft.lighting.direction ?? .left },
                                 set: { draft.setLighting(effect: draft.lightingEffect, colors: draft.lightingColors,
                                                          direction: $0) })) {
-                                ForEach(FlowDirection.allCases) { Text($0.title).tag($0) }
+                                ForEach(FlowDirection.allCases) { Text(displayLabel($0.title)).tag($0) }
                             }
                             .pickerStyle(.segmented)
                         }
@@ -43,7 +43,7 @@ struct LightingView: View {
                         let range = draft.lightingEffect.colorRange
                         if range.upperBound > 0 {
                             Divider()
-                            Text(range.upperBound == 1 ? "Color" : "Colors").font(.subheadline.weight(.semibold))
+                            Text(range.upperBound == 1 ? localized("Color") : localized("Colors")).font(.subheadline.weight(.semibold))
                             HStack(spacing: 10) {
                                 ForEach(Array(visibleColors.enumerated()), id: \.offset) { i, c in
                                     ColorPicker("", selection: Binding(
@@ -57,11 +57,11 @@ struct LightingView: View {
                                 }
                                 if visibleColors.count < range.upperBound {
                                     Button { addColor() } label: { Image(systemName: "plus") }
-                                        .help("Add a color")
+                                        .help(localized("Add a color"))
                                 }
                                 if visibleColors.count > max(1, range.lowerBound) {
                                     Button { removeColor() } label: { Image(systemName: "minus") }
-                                        .help("Remove the last color")
+                                        .help(localized("Remove the last color"))
                                 }
                             }
                             HStack(spacing: 6) {
@@ -83,25 +83,25 @@ struct LightingView: View {
                     .frame(width: 300)
 
                     VStack(spacing: 18) {
-                        Card("Preview", symbol: "eye") {
+                        Card(localized("Preview"), symbol: "eye") {
                             LightPreview(config: draft.lighting)
                                 .frame(height: 70)
-                            Text("\(draft.lighting.ledCount) LEDs, \(draft.lighting.frameCount) frames. The preview is an approximation of the controller's timing.")
+                            Text(localized("\(String(describing: draft.lighting.ledCount)) LEDs, \(String(describing: draft.lighting.frameCount)) frames. The preview is an approximation of the controller's timing."))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
-                        Card("Settings", symbol: "slider.horizontal.3") {
-                            ValueSlider(title: "Brightness", value: Binding(
+                        Card(localized("Settings"), symbol: "slider.horizontal.3") {
+                            ValueSlider(title: localized("Brightness"), value: Binding(
                                 get: { draft.lighting.brightness }, set: { draft.lighting.brightness = $0 }),
                                 range: 0...100, unit: " %")
                             if draft.lightingEffect.isAnimated {
                                 let levels = LightingSpeed.levels(for: draft.lightingEffect)
-                                ValueSlider(title: "Speed", value: Binding(
+                                ValueSlider(title: localized("Speed"), value: Binding(
                                     get: { min(draft.lighting.speedLevel, levels.upperBound) },
                                     set: { draft.setLightingSpeed(level: $0) }),
                                     range: levels,
                                     help: draft.lightingEffect.canSkipFrames
-                                        ? "Each step is about a third faster. 10 is the controller's quickest frame time; 11 and 12 skip frames to go faster still."
-                                        : "Each step is about a third faster. 10 is the controller's quickest frame time.",
+                                        ? localized("Each step is about a third faster. 10 is the controller's quickest frame time; 11 and 12 skip frames to go faster still.")
+                                        : localized("Each step is about a third faster. 10 is the controller's quickest frame time."),
                                     format: { "\($0)" })
                             }
                         }

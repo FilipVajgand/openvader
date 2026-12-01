@@ -19,15 +19,15 @@ struct ContentView: View {
                 case .connecting:
                     VStack(spacing: 12) {
                         ProgressView()
-                        Text("Reading the controller…").foregroundStyle(.secondary)
+                        Text(localized("Reading the controller…")).foregroundStyle(.secondary)
                     }
                 case .failed(let message):
                     ContentUnavailableView {
-                        Label("Could not talk to the controller", systemImage: "exclamationmark.triangle")
+                        Label(localized("Could not talk to the controller"), systemImage: "exclamationmark.triangle")
                     } description: {
                         Text(message)
                     } actions: {
-                        Button("Try Again") { model.retry() }
+                        Button(localized("Try Again")) { model.retry() }
                     }
                 }
             }
@@ -35,7 +35,7 @@ struct ContentView: View {
         }
         .toolbar { Toolbar() }
         .safeAreaInset(edge: .bottom) { StatusBar() }
-        .alert("Something went wrong", isPresented: .init(
+        .alert(localized("Something went wrong"), isPresented: .init(
             get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })
         ) {
             Button("OK") { model.errorMessage = nil }
@@ -59,7 +59,7 @@ struct DetailView: View {
                                     set: { if model.drafts[i] != nil { model.drafts[i] = $0 } })
                 profilePane(draft).id(i)
             } else {
-                ContentUnavailableView("Profile not loaded", systemImage: "questionmark.folder")
+                ContentUnavailableView(localized("Profile not loaded"), systemImage: "questionmark.folder")
             }
         } else {
             switch section {
@@ -90,19 +90,19 @@ struct Toolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             if model.isConnected, model.section.isProfileSection {
-                Button("Revert") { model.revert() }
+                Button(localized("Revert")) { model.revert() }
                     .disabled(!model.hasUnsavedChanges || model.busy != nil)
                 Button {
                     model.save()
                 } label: {
-                    Label("Save to Controller", systemImage: "square.and.arrow.down")
+                    Label(localized("Save to Controller"), systemImage: "square.and.arrow.down")
                         .labelStyle(.titleAndIcon)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(!model.hasUnsavedChanges || !model.canWrite)
                 .help(model.draft?.mapping.isLayoutSupported == false
-                      ? "This profile uses a layout OpenVader does not know, so it is read-only."
-                      : "Write this profile to the controller's memory (⌘S)")
+                      ? localized("This profile uses a layout OpenVader does not know, so it is read-only.")
+                      : localized("Write this profile to the controller's memory (⌘S)"))
             }
         }
     }
@@ -126,7 +126,7 @@ struct StatusBar: View {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                     Text(notice)
                     Spacer()
-                    Button("Dismiss") { model.notice = nil }.buttonStyle(.borderless)
+                    Button(localized("Dismiss")) { model.notice = nil }.buttonStyle(.borderless)
                 }
             }
             .font(.callout)
@@ -147,19 +147,19 @@ struct WaitingView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(model.switchModeConnected ? "In Switch mode" : "Connect your Vader 5 Pro",
+            Label(model.switchModeConnected ? localized("In Switch mode") : localized("Connect your Vader 5 Pro"),
                   systemImage: model.switchModeConnected ? "gamecontroller" : "cable.connector")
         } description: {
             VStack(alignment: .leading, spacing: 8) {
                 if model.switchModeConnected {
-                    Text("The controller is plugged in as a Nintendo Pro Controller. To change settings, move the back switch fully left.")
+                    Text(localized("The controller is plugged in as a Nintendo Pro Controller. To change settings, move the back switch fully left."))
                     Text(model.hostEngineRunning
-                         ? "Extra buttons with Mac keys are working. Leave OpenVader running while you play."
-                         : "No extra buttons send Mac keys in the running profile.")
+                         ? localized("Extra buttons with Mac keys are working. Leave OpenVader running while you play.")
+                         : localized("No extra buttons send Mac keys in the running profile."))
                         .foregroundStyle(.secondary)
                 } else {
-                    Text("Plug in the 2.4 GHz receiver, or connect the controller with a USB-C cable, then switch it on.")
-                    Text("Bluetooth works for playing but cannot be used to change settings; that needs the receiver or the cable.")
+                    Text(localized("Plug in the 2.4 GHz receiver, or connect the controller with a USB-C cable, then switch it on."))
+                    Text(localized("Bluetooth works for playing but cannot be used to change settings; that needs the receiver or the cable."))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -177,17 +177,17 @@ struct Sidebar: View {
         @Bindable var model = model
         List(selection: Binding(get: { model.section }, set: { if let s = $0 { model.section = s } })) {
             if model.isConnected {
-                Section("Profile") {
+                Section(localized("Profile")) {
                     ProfilePicker()
                         .selectionDisabled()
                 }
             }
-            Section("Configure") {
+            Section(localized("Configure")) {
                 ForEach(Pane.allCases.filter(\.isProfileSection)) { s in
                     Label(s.title, systemImage: s.symbol).tag(s)
                 }
             }
-            Section("Device") {
+            Section(localized("Device")) {
                 ForEach(Pane.allCases.filter { !$0.isProfileSection }) { s in
                     Label(s.title, systemImage: s.symbol).tag(s)
                 }
@@ -218,15 +218,15 @@ struct DeviceCard: View {
                 }
                 HStack(spacing: 6) {
                     Image(systemName: batterySymbol(info))
-                    Text(info.batteryDescription)
+                    Text(info.displayBattery)
                 }
                 .font(.callout)
                 .foregroundStyle(.secondary)
-                Text("\(model.connectionKind.rawValue) · firmware \(info.firmware ?? "?")")
+                Text(localized("\(displayLabel(model.connectionKind.rawValue)) · firmware \(String(describing: info.firmware ?? "?"))"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if model.productID != VaderUSB.vader5ProductID {
-                    Text(String(format: "Untested USB product 0x%04X", model.productID))
+                    Text(String(format: displayLabel("Untested USB product 0x%04X"), model.productID))
                         .font(.caption).foregroundStyle(.orange)
                 }
             }
@@ -263,11 +263,11 @@ struct ProfilePicker: View {
                     Text(model.profileName(i)).lineLimit(1)
                     Spacer()
                     if model.isDirty(i) {
-                        Circle().fill(.orange).frame(width: 7, height: 7).help("Unsaved changes")
+                        Circle().fill(.orange).frame(width: 7, height: 7).help(localized("Unsaved changes"))
                     }
                     if model.versions?.active == i {
                         Image(systemName: "dot.radiowaves.left.and.right").foregroundStyle(.secondary)
-                            .help("Running on the controller")
+                            .help(localized("Running on the controller"))
                     }
                 }
                 .contentShape(Rectangle())
