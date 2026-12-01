@@ -43,8 +43,8 @@ if sys.argv[1] == "emit":
     out.append(swift("backTrigger", load("back-2.txt"), "Left trigger on the back view (seen through the controller)."))
     out.append(swift("backBumper", load("back-4.txt"), "Left bumper on the back view."))
     # The left paddles touch label lines in the manual, so mirror the clean right-hand ones.
-    out.append(swift("upperPaddle", [(1 - x, y) for x, y in load("back-19.txt")], "Left upper back button (M1)."))
-    out.append(swift("lowerPaddle", [(1 - x, y) for x, y in load("back-26.txt")], "Left lower, detachable back paddle (M3)."))
+    out.append(swift("upperPaddle", [(1 - x, y) for x, y in load("back-19.txt")], "Left upper back button shape."))
+    out.append(swift("lowerPaddle", [(1 - x, y) for x, y in load("back-26.txt")], "Left lower detachable back paddle shape."))
     out.append(swift("backPlate", plate, "The raised panel on the back."))
     out.append("}")
     open(sys.argv[2], "w").write("\n".join(out) + "\n")
